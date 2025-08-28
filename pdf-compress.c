@@ -57,6 +57,7 @@ static int pulseThreadFunc(void *arg) {
 	}
 
 	gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(pb), 0);
+	return 0;
 }
 
 static GtkWidget *combo;
@@ -83,6 +84,7 @@ static int runThreadFunc(void *window) {
 	int st;
 	waitpid(pid, &st, 0);
 	cont = false;
+	return 0;
 }
 
 static void bRunClicked(GtkButton *button, GtkWidget *window) {
