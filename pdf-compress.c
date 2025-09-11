@@ -110,6 +110,7 @@ int main(int argc, char **argv) {
 
 			GtkWidget *hboxIn = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
 				entryIn = gtk_entry_new();
+					gtk_entry_set_max_length(GTK_ENTRY(entryIn), PATH_MAX-1);
 				gtk_box_pack_start(GTK_BOX(hboxIn), entryIn, TRUE, TRUE, 0);
 				GtkWidget *bOpen = gtk_button_new_from_icon_name("document-open", GTK_ICON_SIZE_BUTTON);
 					g_signal_connect (bOpen, "clicked", G_CALLBACK (bOpenClicked), window);
@@ -122,6 +123,7 @@ int main(int argc, char **argv) {
 
 			GtkWidget *hboxOut = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
 				entryOut = gtk_entry_new();
+					gtk_entry_set_max_length(GTK_ENTRY(entryOut), PATH_MAX-1);
 				gtk_box_pack_start(GTK_BOX(hboxOut), entryOut, TRUE, TRUE, 0);
 				GtkWidget *bSave = gtk_button_new_from_icon_name("document-save-as", GTK_ICON_SIZE_BUTTON);
 					g_signal_connect (bSave, "clicked", G_CALLBACK (bSaveClicked), window);
