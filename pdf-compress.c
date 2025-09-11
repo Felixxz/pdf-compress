@@ -3,6 +3,8 @@
 #include <stdbool.h>
 #include <sys/types.h>
 #include <sys/wait.h>
+#include <libgen.h>
+#include <sys/stat.h>
 
 static void runDialog(GtkWidget *dlg, GtkEntry *e) {
 	static const char* filters[] = {"*.pdf", "*"};
@@ -15,6 +17,9 @@ static void runDialog(GtkWidget *dlg, GtkEntry *e) {
 
 	if (gtk_dialog_run(GTK_DIALOG(dlg)) == GTK_RESPONSE_ACCEPT) {
 		gchar *fn = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(dlg));
+		if (!g_str_has_suffix(g_ascii_strdown(fn, -1), ".pdf"))
+			fn = g_strconcat(fn, ".pdf", NULL);
+
 		gtk_entry_set_text(e, fn);
 		g_free(fn);
 	}
@@ -88,6 +93,50 @@ static int runThreadFunc(void *window) {
 }
 
 static void bRunClicked(GtkButton *button, GtkWidget *window) {
+	const char* fnIn = gtk_entry_get_text(GTK_ENTRY(entryIn));
+	if (access(fnIn, R_OK) < 0) {
+		 GtkWidget* dialog = gtk_message_dialog_new(
+			GTK_WINDOW(window),
+			0,
+			GTK_MESSAGE_ERROR,
+			GTK_BUTTONS_CLOSE,
+			"Ошибка чтения файла “%s”: %s",
+			fnIn,
+			g_strerror (errno));
+		gtk_dialog_run(GTK_DIALOG(dialog));
+		gtk_widget_destroy(dialog);
+		return;
+	}
+
+	const char* fnOut = gtk_entry_get_text(GTK_ENTRY(entryOut));
+	if (*fnOut != '/') {
+		 GtkWidget* dialog = gtk_message_dialog_new(
+			GTK_WINDOW(window),
+			0,
+			GTK_MESSAGE_ERROR,
+			GTK_BUTTONS_CLOSE,
+			"Укажите полный путь, куда сохранять файл");
+		gtk_dialog_run(GTK_DIALOG(dialog));
+		gtk_widget_destroy(dialog);
+		return;
+	}
+
+	char* fnOutCpy = strdup(fnOut);
+	char* dirOut = dirname(fnOutCpy);
+	struct stat sb;
+	if (stat(dirOut, &sb) < 0 || !S_ISDIR(sb.st_mode)) {
+		 GtkWidget* dialog = gtk_message_dialog_new(
+			GTK_WINDOW(window),
+			0,
+			GTK_MESSAGE_ERROR,
+			GTK_BUTTONS_CLOSE,
+			"Не существует каталог для выходного файла “%s”",
+			dirOut);
+		gtk_dialog_run(GTK_DIALOG(dialog));
+		gtk_widget_destroy(dialog);
+		return;
+	}
+
 	thrd_t tp;
 	thrd_create(&tp, pulseThreadFunc, NULL);
 	thrd_t tr;
